@@ -1,0 +1,14 @@
+{
+  "name": "koffi-cafe",
+  "version": "1.0.0",
+  "description": "Sistema de inventario y ventas para Koffi Cafe",
+  "scripts": {
+    "start": "serve src/"
+  },
+  "keywords": ["cafe", "inventario", "pos"],
+  "author": "Koffi Cafe",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.1"
+  }
+}

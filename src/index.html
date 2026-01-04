@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koffi Cafe - Sistema de Gestión</title>
+    <link rel="icon" type="image/png" href="./koffi-logo.png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4a2c2a">
+</head>
+<body>
+    <div id="app-content" class="app-container" style="display: none;">
+        <header>
+            <div class="logo">
+                <img src="./koffi-logo.png" alt="Koffi Cafe" class="logo-img" onerror="this.style.display='none'">
+                <h1>KOFFI CAFE</h1>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-view="inventory">📦 Inventario</button>
+                <button class="nav-btn" data-view="purchases">🛒 Compras</button>
+                <button class="nav-btn" data-view="sales">💰 Ventas</button>
+                <button class="nav-btn" data-view="reports">📊 Reportes</button>
+            </nav>
+        </header>
+
+        <main>
+            <!-- VISTA DE INVENTARIO -->
+            <section id="inventory-view" class="view active">
+                <div class="view-header">
+                    <h2>📦 Inventario Actual</h2>
+                    <button id="add-item-btn" class="btn-primary">+ Nuevo Producto</button>
+                </div>
+
+                <div class="alert-section" id="low-stock-alerts">
+                    <!-- Alertas de stock bajo -->
+                </div>
+
+                <div class="filter-section">
+                    <button class="filter-btn active" data-filter="all">Todos</button>
+                    <button class="filter-btn" data-filter="bebidas">Bebidas</button>
+                    <button class="filter-btn" data-filter="alimentos">Alimentos</button>
+                    <button class="filter-btn" data-filter="insumos">Insumos</button>
+                    <button class="filter-btn" data-filter="otros">Otros</button>
+                </div>
+
+                <div class="inventory-grid" id="inventory-list">
+                    <!-- Productos se cargan dinámicamente -->
+                </div>
+
+                <!-- Modal para agregar/editar productos -->
+                <div id="item-modal" class="modal">
+                    <div class="modal-content">
+                        <h3 id="modal-title">Nuevo Producto</h3>
+                        <form id="item-form">
+                            <input type="hidden" id="item-id">
+                            <div class="form-group">
+                                <label>Nombre del Producto *</label>
+                                <input type="text" id="item-name" placeholder="Ej: Café Americano" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Stock Inicial</label>
+                                    <input type="number" id="item-quantity" min="0" value="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Precio de Venta *</label>
+                                    <input type="number" id="item-price" step="0.01" min="0" placeholder="0.00" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Categoría *</label>
+                                    <select id="item-category">
+                                        <option value="bebidas">☕ Bebidas</option>
+                                        <option value="alimentos">🍰 Alimentos</option>
+                                        <option value="insumos">📦 Insumos</option>
+                                        <option value="otros">🔧 Otros</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Stock Mínimo</label>
+                                    <input type="number" id="item-min-stock" min="0" value="5">
+                                    <small>Alerta cuando llegue a este número</small>
+                                </div>
+                            </div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn-secondary" id="cancel-btn">Cancelar</button>
+                                <button type="submit" class="btn-primary">Guardar Producto</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VISTA DE COMPRAS -->
+            <section id="purchases-view" class="view">
+                <div class="view-header">
+                    <h2>🛒 Registrar Compras</h2>
+                </div>
+
+                <div class="purchases-container">
+                    <div class="purchase-form-panel">
+                        <h3>Nueva Compra de Inventario</h3>
+                        <div class="search-box">
+                            <input type="text" id="purchase-search" placeholder="Buscar producto...">
+                        </div>
+                        <div id="purchase-products-list" class="products-grid">
+                            <!-- Productos para comprar -->
+                        </div>
+                    </div>
+
+                    <div class="purchase-cart-panel">
+                        <h3>Productos a Comprar</h3>
+                        <div id="purchase-cart-items" class="cart-list">
+                            <p class="empty-cart">Sin productos agregados</p>
+                        </div>
+                        <div class="cart-summary">
+                            <button id="complete-purchase-btn" class="btn-primary btn-large" disabled>
+                                ✅ Registrar Compra
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="purchases-history">
+                    <h3>Historial de Compras (Últimas 10)</h3>
+                    <div id="purchases-history-list" class="sales-list">
+                        <!-- Historial de compras -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- VISTA DE VENTAS -->
+            <section id="sales-view" class="view">
+                <div class="view-header">
+                    <h2>💰 Punto de Venta</h2>
+                    <div class="daily-stats">
+                        <div class="stat-card">
+                            <span class="stat-label">Ventas Hoy</span>
+                            <span class="stat-value" id="today-sales-count">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Total Hoy</span>
+                            <span class="stat-value" id="today-total">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sales-container">
+                    <div class="products-panel">
+                        <h3>Menú Disponible</h3>
+                        <div class="search-box">
+                            <input type="text" id="product-search" placeholder="Buscar en el menú...">
+                        </div>
+                        <div class="filter-section">
+                            <button class="filter-btn active" data-filter-sale="all">Todos</button>
+                            <button class="filter-btn" data-filter-sale="bebidas">Bebidas</button>
+                            <button class="filter-btn" data-filter-sale="alimentos">Alimentos</button>
+                        </div>
+                        <div id="products-list" class="products-grid">
+                            <!-- Productos disponibles -->
+                        </div>
+                    </div>
+
+                    <div class="cart-panel">
+                        <h3>Orden Actual</h3>
+                        <div id="cart-items" class="cart-list">
+                            <p class="empty-cart">Sin productos en la orden</p>
+                        </div>
+                        <div class="cart-summary">
+                            <div class="total-row">
+                                <span>Total:</span>
+                                <span id="cart-total" class="total-amount">$0.00</span>
+                            </div>
+                            <button id="complete-sale-btn" class="btn-primary btn-large" disabled>
+                                💵 Completar Venta
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sales-history">
+                    <h3>Ventas de Hoy</h3>
+                    <div id="sales-history-list" class="sales-list">
+                        <!-- Ventas recientes -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- VISTA DE REPORTES -->
+            <section id="reports-view" class="view">
+                <div class="view-header">
+                    <h2>📊 Reportes y Estadísticas</h2>
+                    <div class="date-filter">
+                        <input type="date" id="report-start-date">
+                        <span>a</span>
+                        <input type="date" id="report-end-date">
+                        <button id="filter-reports-btn" class="btn-primary">Filtrar</button>
+                    </div>
+                </div>
+
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>💰 Ventas Totales</h3>
+                        <div class="report-value" id="report-total-sales">$0.00</div>
+                        <div class="report-detail" id="report-sales-count">0 ventas</div>
+                    </div>
+                    <div class="report-card">
+                        <h3>📦 Productos Vendidos</h3>
+                        <div class="report-value" id="report-items-sold">0</div>
+                        <div class="report-detail">unidades</div>
+                    </div>
+                    <div class="report-card">
+                        <h3>📈 Promedio por Venta</h3>
+                        <div class="report-value" id="report-avg-sale">$0.00</div>
+                    </div>
+                    <div class="report-card">
+                        <h3>⭐ Producto Más Vendido</h3>
+                        <div class="report-value small" id="report-top-product">-</div>
+                        <div class="report-detail" id="report-top-product-count">0 vendidos</div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>🏆 Top 5 Productos Más Vendidos</h3>
+                    <div id="top-products-list" class="top-products">
+                        <!-- Top productos -->
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>📉 Productos con Bajo Stock</h3>
+                    <div id="low-stock-report" class="low-stock-items">
+                        <!-- Productos con bajo stock -->
+                    </div>
+                </div>
+
+                <div class="report-section data-management">
+                    <h3>⚙️ Gestión de Datos</h3>
+                    <p>Guarda una copia de seguridad de todos tus datos o restaura desde un archivo previo.</p>
+                    <div class="data-actions">
+                        <button id="export-data-btn" class="btn-secondary">📥 Exportar Backup</button>
+                        <label for="import-data-input" class="btn-secondary">📤 Importar Backup</label>
+                        <input type="file" id="import-data-input" accept=".json" style="display: none;">
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="renderer.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(registration => {
+              console.log('Service Worker registrado con éxito:', registration);
+            })
+            .catch(error => {
+              console.log('Error al registrar el Service Worker:', error);
+            });
+        });
+      }
+    </script>
+</body>
+</html>

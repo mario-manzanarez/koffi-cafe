@@ -1,0 +1,21 @@
+{
+  "name": "Koffi Cafe App",
+  "short_name": "KoffiCafe",
+  "description": "Sistema de inventario y ventas para Koffi Cafe",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4a2c2a",
+  "icons": [
+    {
+      "src": "./koffi-logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./koffi-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
